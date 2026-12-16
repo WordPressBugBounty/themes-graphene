@@ -61,3 +61,30 @@ function graphene_validate_numeric( $input ){
 	if ( ! is_numeric( $input ) ) $input = '';
 	return $input;
 }
+
+
+/**
+ * Validate a comma-separated list of post or page IDs.
+ *
+ * @package Graphene
+ * @since 2.9.7
+ * @param string|array $input Raw ID list.
+ * @return string Comma-separated positive integers.
+ */
+function graphene_validate_comma_separated_ids( $input ){
+	if ( is_array( $input ) ) {
+		$parts = $input;
+	} elseif ( is_string( $input ) || is_numeric( $input ) ) {
+		$parts = preg_split( '/[\s]*[,][\s]*/', (string) $input, -1, PREG_SPLIT_NO_EMPTY );
+	} else {
+		return '';
+	}
+
+	$ids = array();
+	foreach ( $parts as $part ) {
+		$id = absint( $part );
+		if ( $id ) $ids[] = $id;
+	}
+
+	return implode( ',', $ids );
+}

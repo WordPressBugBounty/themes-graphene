@@ -703,9 +703,14 @@ add_filter( 'post_class', 'graphene_post_class' );
 */
 function graphene_sort_query_by_post_in( $sortby, $thequery ) {
 	global $wpdb;
-	if ( ! empty( $thequery->query['post__in'] ) && isset( $thequery->query['orderby'] ) && $thequery->query['orderby'] == 'post__in' )
-		$sortby = "find_in_set(" . $wpdb->prefix . "posts.ID, '" . implode( ',', $thequery->query['post__in'] ) . "')";
-	
+	if ( ! empty( $thequery->query['post__in'] ) && isset( $thequery->query['orderby'] ) && $thequery->query['orderby'] == 'post__in' ) {
+		$post_ids = array_filter( array_map( 'absint', (array) $thequery->query['post__in'] ) );
+		if ( empty( $post_ids ) ) {
+			return $sortby;
+		}
+		$sortby = $wpdb->prepare( "FIND_IN_SET( {$wpdb->posts}.ID, %s )", implode( ',', $post_ids ) );
+	}
+
 	return $sortby;
 }
 add_filter( 'posts_orderby', 'graphene_sort_query_by_post_in', 9999, 2 );

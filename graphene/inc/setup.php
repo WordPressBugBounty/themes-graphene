@@ -45,8 +45,8 @@ if ( ! function_exists( 'graphene_setup' ) ):
  */
 function graphene_setup() {
 	global $graphene_settings, $graphene_defaults, $content_width;
-	
-	add_filter( 'graphene_settings', 'graphene_customizer_filter_settings', 999 );
+
+	if ( is_customize_preview() ) add_filter( 'graphene_settings', 'graphene_customizer_filter_settings', 999 );
 
 	graphene_init_settings();
 	

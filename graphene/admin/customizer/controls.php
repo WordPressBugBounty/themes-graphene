@@ -502,7 +502,7 @@ function graphene_add_customizer_controls( $wp_customize ) {
 			<p><?php _e( 'Reset all of the theme\'s settings to their default values. Custom Header, Custom Menus, and other WordPress settings won\'t be affected.', 'graphene' ); ?></p>
             <p><?php _e( '<strong>WARNING:</strong> This action is not reversible.', 'graphene' ); ?></p>
             <p>
-            	<a class="button-primary graphene-reset-settings confirm-click" href="#" data-nonce="<?php wp_create_nonce( 'graphene-reset-settings' ); ?>" data-message="<?php esc_attr_e( 'Confirm to reset settings? This action is not reversible.', 'graphene' ); ?>"><?php _e( 'Reset settings', 'graphene' ); ?></a>
+            	<a class="button-primary graphene-reset-settings confirm-click" href="#" data-nonce="<?php echo esc_attr( wp_create_nonce( 'graphene-reset-settings' ) ); ?>" data-message="<?php esc_attr_e( 'Confirm to reset settings? This action is not reversible.', 'graphene' ); ?>"><?php _e( 'Reset settings', 'graphene' ); ?></a>
             	<i class="status-icon hide fa fa-spin fa-refresh"></i>
             </p>
             <div class="graphene-status-message"></div>

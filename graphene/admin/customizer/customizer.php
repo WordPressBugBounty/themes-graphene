@@ -263,11 +263,11 @@ function graphene_get_customizer_validator_settings(){
 	/* Slider options */
 	$validator_settings['slider_type']					= 'sanitize_text_field';
 	$validator_settings['slider_post_types']			= 'graphene_validate_multiple_checkboxes';
-	$validator_settings['slider_specific_posts'] 		= 'sanitize_text_field';
+	$validator_settings['slider_specific_posts'] 		= 'graphene_validate_comma_separated_ids';
     $validator_settings['slider_specific_categories']	= 'graphene_validate_multiple_select';
 	$validator_settings['slider_exclude_categories']	= 'sanitize_text_field';
 	$validator_settings['slider_content']				= 'sanitize_text_field';
-	$validator_settings['slider_exclude_posts'] 		= 'sanitize_text_field';
+	$validator_settings['slider_exclude_posts'] 		= 'graphene_validate_comma_separated_ids';
 	$validator_settings['slider_exclude_posts_cats']	= 'graphene_validate_multiple_select';
 	$validator_settings['slider_postcount'] 			= 'absint';
 	$validator_settings['slider_height'] 				= 'absint';
@@ -277,6 +277,7 @@ function graphene_get_customizer_validator_settings(){
 	/* Front page options */
 	$validator_settings['frontpage_posts_cats'] 	= 'graphene_validate_multiple_select';
 	$validator_settings['front_page_blog_columns']	= 'absint';
+	$validator_settings['homepage_panes_posts']		= 'graphene_validate_comma_separated_ids';
 	
 	/* Footer options */
 	$validator_settings['copy_text'] 	= 'wp_kses_post';
@@ -307,20 +308,49 @@ function graphene_get_customizer_validator_settings(){
  * Filter the returned settings from the database for live preview in customizer
  */
 function graphene_customizer_filter_settings( $graphene_settings ){
-		
-	if ( isset( $_POST['customized'] ) ) {
-		$customized_settings = json_decode( wp_unslash( $_POST['customized'] ), true );
-		foreach ( $customized_settings as $setting => $value ) {
-			if ( stripos( $setting, 'graphene_settings' ) === 0 ) {
-				$setting = str_replace( 'graphene_settings[', '', str_replace( ']', '', $setting ) );
-				$graphene_settings[$setting] = $value;
-			}
+
+	if ( ! isset( $_POST['customized'] ) ) {
+		return $graphene_settings;
+	}
+
+	if ( ! is_customize_preview() || ! current_user_can( 'edit_theme_options' ) ) {
+		return $graphene_settings;
+	}
+
+	$customized_settings = json_decode( wp_unslash( $_POST['customized'] ), true );
+	if ( ! is_array( $customized_settings ) ) {
+		return $graphene_settings;
+	}
+
+	$validator_settings = graphene_get_customizer_validator_settings();
+
+	foreach ( $customized_settings as $setting_key => $value ) {
+		if ( stripos( $setting_key, 'graphene_settings' ) !== 0 ) {
+			continue;
 		}
 
-		if ( ! is_array( $graphene_settings['widget_hooks'] ) ) $graphene_settings['widget_hooks'] = explode( ',', $graphene_settings['widget_hooks'] );
-		if ( ! is_array( $graphene_settings['social_profiles'] ) ) $graphene_settings['social_profiles'] = json_decode( $graphene_settings['social_profiles'], true );
-		if ( ! is_array( $graphene_settings['brand_icons'] ) ) $graphene_settings['brand_icons'] = json_decode( $graphene_settings['brand_icons'], true );
+		$setting = str_replace( 'graphene_settings[', '', str_replace( ']', '', $setting_key ) );
+		if ( ! array_key_exists( $setting, $graphene_settings ) ) {
+			continue;
+		}
+
+		if ( ! empty( $validator_settings[ $setting ] ) && is_callable( $validator_settings[ $setting ] ) ) {
+			$value = call_user_func( $validator_settings[ $setting ], $value );
+		}
+
+		$graphene_settings[ $setting ] = $value;
 	}
+
+	if ( ! is_array( $graphene_settings['widget_hooks'] ) ) {
+		$graphene_settings['widget_hooks'] = explode( ',', $graphene_settings['widget_hooks'] );
+	}
+	if ( ! is_array( $graphene_settings['social_profiles'] ) && is_string( $graphene_settings['social_profiles'] ) ) {
+		$graphene_settings['social_profiles'] = json_decode( $graphene_settings['social_profiles'], true );
+	}
+	if ( ! is_array( $graphene_settings['brand_icons'] ) && is_string( $graphene_settings['brand_icons'] ) ) {
+		$graphene_settings['brand_icons'] = json_decode( $graphene_settings['brand_icons'], true );
+	}
+
 	return $graphene_settings;
 }
 

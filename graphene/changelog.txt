@@ -4,6 +4,11 @@ https://www.graphene-theme.com/
 
 CHANGELOG
 
+Version 2.9.7 [26-11-2026]
+	* Fixed: SQL injection vulnerability
+	* Fixed: XSS vulnerability
+	* Fixed: CSRF vulnerability
+
 Version 2.9.5 [07-08-2026]
 	* Fixed: XSS vulnerability
 

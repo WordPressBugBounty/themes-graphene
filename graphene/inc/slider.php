@@ -320,14 +320,25 @@ function graphene_get_slider_posts( $args = array() ){
 	if ( $type == 'random' ) {
 		$query_args = array_merge( $query_args, array( 'orderby' => 'rand' ) );
 	}		
-	if ( $type == 'posts_pages' && $specific_posts ) {                    
+	if ( $type == 'posts_pages' && $specific_posts ) {
 		$post_ids = graphene_object_id( explode( ',', $specific_posts ) );
+		$post_ids = array_filter( array_map( 'absint', (array) $post_ids ) );
+		if ( $specific_posts && empty( $post_ids ) ) {
+			$post_ids = array( 0 );
+		}
 
 		/* Check if any of the ID is excluded */
 		if ( $exclude_posts ) {
 			$exclude_post_ids = graphene_object_id( explode( ',', $exclude_posts ) );
+			$exclude_post_ids = array_filter( array_map( 'absint', (array) $exclude_post_ids ) );
 			foreach ( $post_ids as $i => $post_id ) {
-				if ( in_array( $post_id, $exclude_post_ids ) ) unset( $post_ids[$i] );
+				if ( in_array( $post_id, $exclude_post_ids, true ) ) {
+					unset( $post_ids[ $i ] );
+				}
+			}
+			$post_ids = array_values( $post_ids );
+			if ( $specific_posts && empty( $post_ids ) ) {
+				$post_ids = array( 0 );
 			}
 		}
 
@@ -343,6 +354,7 @@ function graphene_get_slider_posts( $args = array() ){
 	/* Exclude posts and pages from slider */
 	if ( $exclude_posts ) {
 		$exclude_post_ids = graphene_object_id( explode( ',', $exclude_posts ) );
+		$exclude_post_ids = array_filter( array_map( 'absint', (array) $exclude_post_ids ) );
 		$query_args = array_merge( $query_args, array( 'post__not_in' => $exclude_post_ids ) );
 	}
 	if ( $exclude_posts_cats ) {

@@ -31,14 +31,21 @@ function graphene_homepage_panes(){
 	if ( $graphene_settings['homepage_panes_cat'] ) $args['category__in'] = graphene_object_id( $graphene_settings['homepage_panes_cat'], 'category' );
 	
 	// args specific to posts/pages
-	if ( $graphene_settings['show_post_type'] == 'posts' ){
-		
-         $post_ids = $graphene_settings['homepage_panes_posts'];
-         $post_ids = preg_split("/[\s]*[,][\s]*/", $post_ids, -1, PREG_SPLIT_NO_EMPTY); // post_ids are comma seperated, the query needs a array     
-		 $post_ids = graphene_object_id( $post_ids );
+	if ( $graphene_settings['show_post_type'] == 'posts' ) {
 
-		 $args['post__in'] = $post_ids;
-		 $args['orderby'] = 'post__in';
+		$homepage_panes_posts = $graphene_settings['homepage_panes_posts'];
+		if ( ! is_string( $homepage_panes_posts ) ) {
+			$homepage_panes_posts = '';
+		}
+		$post_ids = preg_split( "/[\s]*[,][\s]*/", $homepage_panes_posts, -1, PREG_SPLIT_NO_EMPTY );
+		$post_ids = graphene_object_id( $post_ids );
+		$post_ids = array_filter( array_map( 'absint', (array) $post_ids ) );
+		if ( $homepage_panes_posts !== '' && empty( $post_ids ) ) {
+			$post_ids = array( 0 );
+		}
+
+		$args['post__in'] = $post_ids;
+		$args['orderby']  = 'post__in';
 	}
 	
 	// Get the posts to display as homepage panes
